@@ -222,7 +222,8 @@
 .back {
   position: absolute;
   left: 50%;
-  bottom: max(env(safe-area-inset-bottom), 2rem);
+  /* the stage is 100lvh; lift by the strip the phone's browser bar covers (100lvh − 100dvh) */
+  bottom: calc(max(env(safe-area-inset-bottom), 2rem) + (100lvh - 100dvh));
   translate: -50% 0;
   transition: opacity 300ms var(--ease-out);
 }
@@ -231,7 +232,7 @@
 .index {
   position: absolute;
   left: 1rem;
-  bottom: max(env(safe-area-inset-bottom), 1rem);
+  bottom: calc(max(env(safe-area-inset-bottom), 1rem) + (100lvh - 100dvh));
   margin: 0;
   padding: 0;
   list-style: none;

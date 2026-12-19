@@ -61,7 +61,10 @@ function clampedPill(el: Object3D, camera: Camera, size: { width: number; height
   const y = (-pillPos.y * 0.5 + 0.5) * size.height;
   const padX = 78;
   const padY = 44;
-  return [Math.min(size.width - padX, Math.max(padX, x)), Math.min(size.height - padY, Math.max(padY, y))];
+  // the stage is 100lvh: on phones the browser's bottom bar can cover its last strip, so clamp to
+  // what's actually visible
+  const visible = Math.min(size.height, window.visualViewport?.height ?? window.innerHeight);
+  return [Math.min(size.width - padX, Math.max(padX, x)), Math.min(visible - padY, Math.max(padY, y))];
 }
 
 /**

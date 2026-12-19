@@ -103,7 +103,9 @@ function Rig({ layout, path, iris, white, drive3d, outside, tunnel, ballGroup }:
 
   useFrame((state, dt) => {
     const d = Math.min(dt, 0.05);
-    runtime.su += (runtime.u - runtime.su) * (1 - Math.exp(-d * 9));
+    // softer through the desktop swing and climb, so one wheel notch glides through it instead of jumping
+    const rate = drive3d && runtime.u < HANDOFF_START ? 4.5 : 9;
+    runtime.su += (runtime.u - runtime.su) * (1 - Math.exp(-d * rate));
     if (Math.abs(runtime.u - runtime.su) < 1e-4) runtime.su = runtime.u;
     const su = runtime.su;
     const T = tmp;
