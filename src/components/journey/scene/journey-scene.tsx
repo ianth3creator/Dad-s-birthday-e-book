@@ -131,7 +131,8 @@ function Rig({ layout, path, iris, white, drive3d, outside, tunnel, ballGroup }:
         driveBall(t, T.ball);
         driveCamera(t, T.ball, T.pos, T.look, T.up);
         r = DRIVE_BALL_R;
-        if (S.lastD < DRIVE_BEATS.impact && t >= DRIVE_BEATS.impact && t - S.lastD < 0.05) playSfx("strike");
+        // the club meets the ball: play on any forward pass through impact (only a big jump, like a reload, skips it)
+        if (S.lastD < DRIVE_BEATS.impact && t >= DRIVE_BEATS.impact && t - S.lastD < 0.3) playSfx("strike");
         S.lastD = t;
         fog.density = 0.008;
       } else {

@@ -17,7 +17,7 @@ export const TRACKS = [
 ] as const;
 
 const SFX = {
-  strike: { src: "/audio/strike.mp3", volume: 0.5 },
+  strike: { src: "/audio/strike.mp3", volume: 0.85 }, // has to cut through the music
   land: { src: "/audio/land.mp3", volume: 0.35 },
   cup: { src: "/audio/cup.mp3", volume: 0.45 },
   crumble: { src: "/audio/crumble.mp3", volume: 0.5 },
