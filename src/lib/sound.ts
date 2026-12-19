@@ -11,8 +11,9 @@ import { ui } from "@/lib/journey/state";
  * play() synchronously inside the tap, which iOS Safari requires.
  */
 export const TRACKS = [
-  { src: "/audio/burna-boy-love.mp3", title: "Love · Burna Boy" },
+  // Ian (19 Dec): Igwe opens
   { src: "/audio/flavour-igwe.mp3", title: "Igwe · Flavour" },
+  { src: "/audio/burna-boy-love.mp3", title: "Love · Burna Boy" },
 ] as const;
 
 const SFX = {

@@ -78,6 +78,7 @@ export function DriveCanvas({ onFirstFrame }: { onFirstFrame?: () => void }) {
     let W = 0;
     let H = 0;
     let lastDrawKey = "";
+    let lastT = performance.now();
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -129,7 +130,7 @@ export function DriveCanvas({ onFirstFrame }: { onFirstFrame?: () => void }) {
       return -1;
     };
 
-    const draw = (i: number) => {
+    const draw = (i: number, alpha = 1) => {
       const img = frames[i]!;
       const iw = img.naturalWidth;
       const ih = img.naturalHeight;
@@ -156,17 +157,23 @@ export function DriveCanvas({ onFirstFrame }: { onFirstFrame?: () => void }) {
         // put the focal point at the centre of the screen, without showing past the frame's edges
         dy = Math.min(0, Math.max(H - dh, H / 2 - focusY(i) * dh));
       }
-      if (framing === "blur") ctx.clearRect(0, 0, W, H);
+      if (framing === "blur" && alpha === 1) ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = alpha;
       ctx.drawImage(img, dx, dy, iw * scale, ih * scale);
+      ctx.globalAlpha = 1;
     };
 
     const tick = () => {
       const u = runtime.u;
       const p = range(0, DRIVE, u);
       const target = p * (FRAME_COUNT - 1);
-      // a little easing on top of Lenis, so touch flicks (native momentum) stay smooth too
-      shown += (target - shown) * 0.35;
-      if (Math.abs(target - shown) < 0.01) shown = target;
+      // easing on top of Lenis so touch flicks (native momentum) stay smooth; time-based, so a
+      // phone dropping to 30–45 fps eases the same as a 120 Hz screen
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - lastT) / 1000);
+      lastT = now;
+      shown += (target - shown) * (1 - Math.exp(-dt * 14));
+      if (Math.abs(target - shown) < 0.004) shown = target;
       const want = Math.round(shown);
 
       if (want >= STRIKE && lastFrame < STRIKE && want - lastFrame < 20) playSfx("strike");
@@ -181,13 +188,20 @@ export function DriveCanvas({ onFirstFrame }: { onFirstFrame?: () => void }) {
       back.style.visibility = hidden || framing !== "blur" ? "hidden" : "visible";
       if (hidden) return;
 
-      const i = nearestLoaded(want);
+      // Blend the two frames either side of the scroll position (24 fps footage stretched over
+      // four screens of scroll would otherwise step visibly on a slow drag). Never across the cut.
+      const f0 = Math.floor(shown);
+      const f1 = Math.min(FRAME_COUNT - 1, f0 + 1);
+      const mix = Math.round((shown - f0) * 8) / 8; // 8 blend steps: smooth, and caps redraws
+      const blend = mix > 0 && f1 !== SHOT_CUT && frames[f0] && frames[f1];
+      const i = blend ? f0 : nearestLoaded(want);
       if (i < 0) return;
-      const key = `${i}:${W}x${H}`;
+      const key = blend ? `${f0}+${mix}:${W}x${H}` : `${i}:${W}x${H}`;
       if (key === lastDrawKey) return;
       lastDrawKey = key;
       drawn = i;
       draw(i);
+      if (blend) draw(f1, mix);
       if (!firstDone && drawn === 0) {
         firstDone = true;
         onFirstFrame?.();

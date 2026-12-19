@@ -62,7 +62,8 @@ export type Layout = {
 };
 
 /**
- * Memories fill wall niches in order; a side chamber after every 5 niches takes the next video
+ * Memories fill wall niches in order; a side chamber after every 5 niches takes the next video,
+ * and is left out when there is no video for it
  * (BRIEF.md §8). Fewer than 6 memories → the rest are carved, waiting niches; one waiting niche is
  * always left at the end so there's somewhere for the next memory to go.
  */
@@ -78,7 +79,9 @@ export function computeLayout(memories: Pick<Memory, "type">[]): Layout {
   while (queue.length) {
     if (wall.length > 0 && wall.length % CHAMBER_EVERY === 0 && chamberVideos.length < wall.length / CHAMBER_EVERY) {
       const vi = queue.findIndex((i) => memories[i].type === "video");
-      chamberVideos.push({ after: wall.length, video: vi >= 0 ? queue.splice(vi, 1)[0] : null });
+      // Ian (19 Dec): a chamber holds a video or nothing; no photo-cluster stand-ins
+      if (vi >= 0) chamberVideos.push({ after: wall.length, video: queue.splice(vi, 1)[0] });
+      else chamberVideos.push({ after: -1, video: null }); // marks this slot as passed
       continue;
     }
     wall.push(queue.shift()!);
