@@ -1,0 +1,8 @@
+# Source media and design references stay local; the site only needs public/ and src/
+assets-source
+references
+legacy
+qa
+docs
+.impeccable
+*.md
